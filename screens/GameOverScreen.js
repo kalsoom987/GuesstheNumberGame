@@ -1,10 +1,22 @@
-
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
-export default function GameOverScreen({ result, rounds, onRestart }) {
+export default function GameOverScreen() {
+  const route = useRoute();
+  const navigation = useNavigation();
+  
+  const { result, rounds } = route.params;
+
+  function restartGameHandler() {
+    navigation.navigate("StartGame");
+  }
+
   return (
-    <LinearGradient colors={["#000000", "#1a1a1a", "#2e2e2e"]} style={styles.rootContainer}>
+    <LinearGradient
+      colors={["#000000", "#1a1a1a", "#2e2e2e"]}
+      style={styles.rootContainer}
+    >
       <Text style={styles.title}>🎮 Game Over 🎮</Text>
 
       <View style={styles.card}>
@@ -22,9 +34,13 @@ export default function GameOverScreen({ result, rounds, onRestart }) {
         </Text>
 
         {result === "won" ? (
-          <Text style={styles.motivationText}>🔥 Excellent Guessing Skills!</Text>
+          <Text style={styles.motivationText}>
+            🔥 Excellent Guessing Skills!
+          </Text>
         ) : (
-          <Text style={styles.motivationText}>💪 Try Again! You’ll Get It Next Time!</Text>
+          <Text style={styles.motivationText}>
+            💪 Try Again! You’ll Get It Next Time!
+          </Text>
         )}
       </View>
 
@@ -33,7 +49,7 @@ export default function GameOverScreen({ result, rounds, onRestart }) {
           styles.button,
           pressed && styles.buttonPressed,
         ]}
-        onPress={onRestart}
+        onPress={restartGameHandler}
       >
         <Text style={styles.buttonText}>Start New Game</Text>
       </Pressable>

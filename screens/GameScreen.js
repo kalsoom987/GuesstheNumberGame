@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   View,
@@ -26,7 +25,7 @@ export default function GameScreen() {
 
   const initialGuess = generateRandomBetween(1, 100, userNumber);
   const [currentGuess, setCurrentGuess] = useState(initialGuess);
-  const [rounds, setRounds] = useState(1);
+  const [rounds, setRounds] = useState(1); // start at 1 (first guess)
   const [guesses, setGuesses] = useState([{ id: "1", value: initialGuess }]);
 
   function nextGuessHandler(direction) {
@@ -40,26 +39,34 @@ export default function GameScreen() {
       return;
     }
 
+    // If max 4 rounds reached, go to GameOver
+    if (rounds >= 4) {
+      navigation.navigate("GameOver", { result: "lost", rounds });
+      return;
+    }
+
     const newGuess =
       direction === "lower"
         ? generateRandomBetween(1, currentGuess, currentGuess)
         : generateRandomBetween(currentGuess + 1, 100, currentGuess);
 
+    const updatedRounds = rounds + 1;
     setCurrentGuess(newGuess);
-    setRounds((prev) => prev + 1);
+    setRounds(updatedRounds);
     setGuesses((prev) => [
       { id: Math.random().toString(), value: newGuess },
       ...prev,
     ]);
 
+    // Check win condition
     if (newGuess === userNumber) {
-      navigation.navigate("GameOver", { result: "won", rounds: rounds + 1 });
-    } else if (rounds > 4) {
-      navigation.navigate("GameOver", { result: "lost", rounds });
+      navigation.navigate("GameOver", { result: "won", rounds: updatedRounds });
+    } else if (updatedRounds >= 4) {
+      // End game if reached 4 attempts
+      navigation.navigate("GameOver", { result: "lost", rounds: updatedRounds });
     }
   }
 
-  // ✅ Restart Game Button
   function restartGameHandler() {
     navigation.navigate("StartGame");
   }
@@ -115,7 +122,6 @@ export default function GameScreen() {
         />
       </View>
 
-      {/* ✅ Restart Button */}
       <Pressable
         style={({ pressed }) => [
           styles.restartButton,
@@ -220,8 +226,6 @@ const styles = StyleSheet.create({
     color: "#00FF7F",
     fontWeight: "bold",
   },
-
-  // ✅ Restart Button
   restartButton: {
     marginTop: 30,
     backgroundColor: "#FFD700",
@@ -242,3 +246,4 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
 });
+
